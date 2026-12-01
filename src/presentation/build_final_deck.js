@@ -123,8 +123,11 @@ const ensSetups = resultsV4.filter(
   (r) => ["SF", "SFP", "SFH"].includes(r.feature_set) && (r.model.startsWith("late_") || r.model.startsWith("stack_"))
 );
 const bestSingle = [...singleSetups].sort((a, b) => a.MAE - b.MAE)[0];
-const bestJoint = [...jointSetups].sort((a, b) => a.MAE - b.MAE)[0];
-const bestEns = [...ensSetups].sort((a, b) => a.MAE - b.MAE)[0];
+const bestJoint3 = resultsV4.filter((r) => r.feature_set === "SFP" && earlyModels.has(r.model)).sort((a, b) => a.MAE - b.MAE)[0];
+const bestJoint2 = resultsV4.filter((r) => r.feature_set === "SF" && earlyModels.has(r.model)).sort((a, b) => a.MAE - b.MAE)[0];
+const bestEns3 = resultsV4
+  .filter((r) => r.feature_set === "SFP" && (r.model.startsWith("late_") || r.model.startsWith("stack_")))
+  .sort((a, b) => a.MAE - b.MAE)[0];
 
 const baseMean = findRes("none", "mean");
 const baseMed = findRes("none", "median");
@@ -729,17 +732,17 @@ async function applyThemeXML(pptxPath, theme) {
         bg: COL.TINT_TEAL,
         col: COL.TEAL,
         badge: "■ JOINT MODEL",
-        val: f2(bestJoint.MAE),
-        label: "Best joint model",
-        sub: `SVR (RBF) · Speech + Face (error ${f2(bestJoint.MAE)})`,
+        val: f2(bestJoint3.MAE),
+        label: "Best 3-sensor joint model",
+        sub: `SVR (RBF) · All 3 sensors (${f2(bestJoint2.MAE)} on Speech + Face)`,
       },
       {
         bg: COL.TINT_OCHRE,
         col: COL.OCHRE,
         badge: "▲ ENSEMBLE",
-        val: f2(bestEns.MAE),
-        label: "Best ensemble",
-        sub: `SVR (RBF) · Speech + Face + Physiology (${f2(bestEns.MAE)})`,
+        val: f2(bestEns3.MAE),
+        label: "Best 3-sensor ensemble",
+        sub: `SVR (RBF) · Speech + Face + Physiology (${f2(bestEns3.MAE)})`,
       },
     ];
 
@@ -763,7 +766,7 @@ async function applyThemeXML(pptxPath, theme) {
       txt(s, t.label, {
         x: rx + 0.16,
         y: y0 + 0.37,
-        w: 2.25,
+        w: 2.35,
         h: 0.20,
         fontSize: 10.6,
         bold: true,
@@ -771,10 +774,10 @@ async function applyThemeXML(pptxPath, theme) {
       });
       txt(s, t.sub, {
         x: rx + 0.16,
-        y: y0 + 0.58,
-        w: rw - 0.24,
+        y: y0 + 0.59,
+        w: rw - 0.22,
         h: 0.24,
-        fontSize: 9.8,
+        fontSize: 9.4,
         color: COL.MUTED,
       });
     });
@@ -812,7 +815,7 @@ async function applyThemeXML(pptxPath, theme) {
     );
 
     s.addNotes(
-      "Grouping our deployable benchmark explicitly into Single Sensor (slate circles), Joint Models (teal squares), and Ensembles (ochre triangles) makes the pattern immediate: every fusion family lands right around 7 STAI points. The best single sensor is Heart-only kNN at 6.93, best joint model is SVR on Speech + Face at 7.00, and best ensemble is SVR on all three sensors at 6.96. CatBoost (in bold) is the #1 tree model on Physiology only (6.98, r=+0.19) and #2 overall as a 3-sensor ensemble (7.01, r=+0.13), yet 0 of 167 setups beat the constant median guess of 6.88."
+      "Grouping our deployable benchmark explicitly into Single Sensor (slate circles), Joint Models (teal squares), and Ensembles (ochre triangles) makes the pattern immediate: every fusion family lands right around 7 STAI points. The best single sensor is Heart-only kNN at 6.93, best 3-sensor joint model (all 738 features) is SVR at 7.02 (7.00 on Speech + Face alone), and best 3-sensor ensemble is SVR at 6.96. CatBoost (in bold) is the #1 tree model on Physiology only (6.98, r=+0.19) and #2 overall as a 3-sensor ensemble (7.01, r=+0.13), yet 0 of 167 setups beat the constant median guess of 6.88."
     );
   }
 
@@ -956,15 +959,15 @@ async function applyThemeXML(pptxPath, theme) {
     });
 
     // Card 1: JOINT MODELS (20 algorithms)
-    rect(s, rx, 1.76, rw, 1.88, COL.TINT_TEAL, { color: COL.RULE, width: 0.75 });
-    rect(s, rx, 1.76, 0.075, 1.88, COL.TEAL);
-    pill(s, rx + 0.18, 1.86, 1.56, 0.25, COL.TEAL, "■ JOINT MODELS", 8.4);
-    txt(s, `${nEarlyAlgos} algorithms × 3 combos = ${nJointCfg}`, {
-      x: rx + 1.84,
-      y: 1.86,
-      w: rw - 2.00,
-      h: 0.25,
-      fontSize: 12.0,
+    rect(s, rx, 1.74, rw, 2.04, COL.TINT_TEAL, { color: COL.RULE, width: 0.75 });
+    rect(s, rx, 1.74, 0.075, 2.04, COL.TEAL);
+    pill(s, rx + 0.16, 1.83, 1.48, 0.24, COL.TEAL, "■ JOINT MODELS", 8.2);
+    txt(s, `${nEarlyAlgos} algos × 3 sets (incl. All 3 Sensors) = ${nJointCfg}`, {
+      x: rx + 1.72,
+      y: 1.83,
+      w: rw - 1.86,
+      h: 0.24,
+      fontSize: 10.8,
       bold: true,
       color: COL.TEAL,
       align: "right",
@@ -975,25 +978,30 @@ async function applyThemeXML(pptxPath, theme) {
       [
         { text: "Boosting (9): ", options: { bold: true, color: COL.INK } },
         { text: "CatBoost", options: { bold: true, color: COL.INK } },
-        { text: " (MAE, RMSE, nested-CV), LightGBM (L1, L2), XGBoost (L1, L2), HistGB (L1), AdaBoost", options: { color: COL.CHARCOAL, breakLine: true, paraSpaceAfter: 6 } },
+        { text: " (MAE, RMSE, nested-CV), LightGBM (L1, L2), XGBoost (L1, L2), HistGB (L1), AdaBoost", options: { color: COL.CHARCOAL, breakLine: true, paraSpaceAfter: 3 } },
         { text: "Trees & Kernels (4): ", options: { bold: true, color: COL.INK } },
-        { text: "Random Forest, Extra Trees, SVR (RBF), kNN", options: { color: COL.CHARCOAL, breakLine: true, paraSpaceAfter: 6 } },
+        { text: "Random Forest, Extra Trees, SVR (RBF), kNN", options: { color: COL.CHARCOAL, breakLine: true, paraSpaceAfter: 3 } },
         { text: "Linear & Neural (7): ", options: { bold: true, color: COL.INK } },
         { text: "Ridge, SelectKBest + Ridge, Bayesian Ridge, ElasticNet, Huber, Partial Least Squares, Regularized MLP", options: { color: COL.CHARCOAL } },
       ],
-      { x: rx + 0.18, y: 2.20, w: rw - 0.30, h: 1.38, fontSize: 12.0 }
+      { x: rx + 0.16, y: 2.13, w: rw - 0.28, h: 1.18, fontSize: 11.4 }
+    );
+    txt(
+      s,
+      `Each algorithm trained jointly on Speech + Face (${audit.feature_counts.SF}), + Heart (${audit.feature_counts.SFH}), and All 3 Sensors: Speech + Face + Physiology (${audit.feature_counts.SFP}).`,
+      { x: rx + 0.16, y: 3.33, w: rw - 0.28, h: 0.39, fontSize: 10.5, italic: true, color: COL.TEAL }
     );
 
     // Card 2: ENSEMBLES (9 cross-sensor architectures)
-    rect(s, rx, 3.74, rw, 1.24, COL.TINT_OCHRE, { color: COL.RULE, width: 0.75 });
-    rect(s, rx, 3.74, 0.075, 1.24, COL.OCHRE);
-    pill(s, rx + 0.18, 3.84, 1.38, 0.25, COL.OCHRE, "▲ ENSEMBLES", 8.4);
-    txt(s, `${nEnsAlgos} architectures × 3 combos = ${nEnsCfg}`, {
-      x: rx + 1.66,
-      y: 3.84,
-      w: rw - 1.82,
-      h: 0.25,
-      fontSize: 12.0,
+    rect(s, rx, 3.86, rw, 1.14, COL.TINT_OCHRE, { color: COL.RULE, width: 0.75 });
+    rect(s, rx, 3.86, 0.075, 1.14, COL.OCHRE);
+    pill(s, rx + 0.16, 3.94, 1.32, 0.24, COL.OCHRE, "▲ ENSEMBLES", 8.2);
+    txt(s, `${nEnsAlgos} ensembles × 3 sets (incl. All 3 Sensors) = ${nEnsCfg}`, {
+      x: rx + 1.56,
+      y: 3.94,
+      w: rw - 1.70,
+      h: 0.24,
+      fontSize: 10.8,
       bold: true,
       color: COL.OCHRE_DARK,
       align: "right",
@@ -1005,24 +1013,24 @@ async function applyThemeXML(pptxPath, theme) {
         { text: "7 Per-Sensor Averaged: ", options: { bold: true, color: COL.INK } },
         { text: "SVR (RBF), ", options: { color: COL.CHARCOAL } },
         { text: "CatBoost (MAE, RMSE)", options: { bold: true, color: COL.INK } },
-        { text: ", Ridge, LightGBM (L1), XGBoost (L1), Random Forest", options: { color: COL.CHARCOAL, breakLine: true, paraSpaceAfter: 6 } },
+        { text: ", Ridge, LightGBM (L1), XGBoost (L1), Random Forest", options: { color: COL.CHARCOAL, breakLine: true, paraSpaceAfter: 4 } },
         { text: "2 Stacked: ", options: { bold: true, color: COL.INK } },
         { text: "Ridge meta-model, ", options: { color: COL.CHARCOAL } },
         { text: "CatBoost (MAE) meta-model", options: { bold: true, color: COL.INK } },
       ],
-      { x: rx + 0.18, y: 4.17, w: rw - 0.30, h: 0.76, fontSize: 12.0 }
+      { x: rx + 0.16, y: 4.24, w: rw - 0.28, h: 0.72, fontSize: 11.4 }
     );
 
     // Card 3: SINGLE-SENSOR & CONTROLS (96 setups)
     rect(s, rx, 5.08, rw, 0.90, COL.TINT_SLATE, { color: COL.RULE, width: 0.75 });
     rect(s, rx, 5.08, 0.075, 0.90, COL.SLATE);
-    pill(s, rx + 0.18, 5.17, 2.08, 0.24, COL.SLATE, "● 1 SENSOR & CONTROLS", 8.2);
+    pill(s, rx + 0.16, 5.16, 2.04, 0.24, COL.SLATE, "● 1 SENSOR & CONTROLS", 8.0);
     txt(s, `${nSingleCfg} + ${nCtrlCfg} + ${nBaseCfg} = ${nSingleCfg + nCtrlCfg + nBaseCfg}`, {
-      x: rx + 2.36,
-      y: 5.17,
-      w: rw - 2.52,
+      x: rx + 2.30,
+      y: 5.16,
+      w: rw - 2.44,
       h: 0.24,
-      fontSize: 12.0,
+      fontSize: 11.4,
       bold: true,
       color: COL.SLATE,
       align: "right",
@@ -1031,7 +1039,7 @@ async function applyThemeXML(pptxPath, theme) {
     txt(
       s,
       `Same ${nEarlyAlgos} algorithms per stream (${nSingleCfg}: Speech, Face, Physiology, Heart) + ${nCtrlCfg} shrinkage controls + ${nBaseCfg} constant baselines = ${nTotalConfigs} total.`,
-      { x: rx + 0.18, y: 5.47, w: rw - 0.30, h: 0.46, fontSize: 12.0, color: COL.CHARCOAL }
+      { x: rx + 0.16, y: 5.46, w: rw - 0.28, h: 0.46, fontSize: 11.4, color: COL.CHARCOAL }
     );
 
     // Bottom positive, scientifically honest takeaway strip
@@ -1042,11 +1050,11 @@ async function applyThemeXML(pptxPath, theme) {
       [
         { text: "Why our benchmark matters: ", options: { bold: true, color: COL.TEAL } },
         {
-          text: `Auditing ${nTotalConfigs} zero-leakage setups (${nEarlyAlgos} joint + ${nEnsAlgos} ensembles) shows Physiology helps ${nCbWin} of ${nSubj} people (${cbWinPct}%) on our best CatBoost ensemble, while personal-baseline calibration (${f2(bestSFP.MAE)} → ${f2(oracleMae)} pts oracle ceiling, up to −${oracleDropPct}%) marks the path forward.`,
+          text: `Auditing ${nTotalConfigs} zero-leakage setups (${nEarlyAlgos} joint + ${nEnsAlgos} ensembles, including all 3 sensors together) shows Physiology helps ${nCbWin} of ${nSubj} people (${cbWinPct}%) on the CatBoost (RMSE) ensemble, while personal-baseline calibration (${f2(bestSFP.MAE)} → ${f2(oracleMae)} pts oracle ceiling, up to −${oracleDropPct}%) marks the path forward.`,
           options: { color: COL.INK },
         },
       ],
-      { x: 0.80, y: 6.22, w: 11.78, h: 0.62, fontSize: 12.0, valign: "middle" }
+      { x: 0.80, y: 6.22, w: 11.78, h: 0.62, fontSize: 11.6, valign: "middle" }
     );
 
     s.addNotes(
