@@ -1,7 +1,7 @@
-# What Does the Body Add? Multimodal State-Anxiety (STAI-Y1) Prediction Across Public Benchmarks and Live Pilot Trials
+# What Does the Body Add? Multimodal State-Anxiety (STAI-Y1) Prediction Across Public Benchmarks and 10 Live Pilot Studies
 
 > **Human-Technology Interaction (HTI) Research Repository** · Plaksha University  
-> Reproducing Bussolan et al. (2025), benchmarking **183 zero-leakage Leave-One-Subject-Out (LOSO)** multimodal models (including `CatBoostRegressor`), quantifying the exact error deviation of adding physiology to **Speech + Face**, and evaluating public-data-only models on a **10-participant wearable pilot** plus a **2-participant synchronized multimodal (`Speech + Face` vs `Speech + Face + Physiology`)** pilot test.
+> Reproducing Bussolan et al. (2025), benchmarking **183 zero-leakage Leave-One-Subject-Out (LOSO)** multimodal models (including `CatBoostRegressor`), quantifying the exact error deviation of adding physiology to **Speech + Face**, and evaluating public-data-only models across **10 live pilot studies** (**10 piloted participants**, 30 structured phase readings).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E6B63.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](#reproducibility)
@@ -23,8 +23,7 @@ Interactive AI systems—especially adaptive voice and affective interfaces—in
 | **1. Literature Reproduction** *(Bussolan et al., 2025)* | Literal per-subject min-max LOSO on **Voice** reproduces closely (`RF 0.338 ± 0.063` vs paper `0.32 ± 0.08`; `AB 0.336 ± 0.062` vs `0.33 ± 0.08`), matching the no-model training-mean baseline (`0.336 ± 0.074`). **Physio** (`RF 0.319 ± 0.063` vs baseline `0.310 ± 0.059`) does **not** reproduce the paper's `0.20 ± 0.09` on public Zenodo v2 (`18668043`, raw STAI mean `33.89`, max `76`, 259 features vs paper mean `31.86`, max `55`, 250 features). |
 | **2. Public Multimodal LOSO** *(49 subjects, 542 recordings, 183 configs)* | On raw deployable STAI-Y1 (20–80), **51.1%** of total variance is stable between-subject baseline offset (`SD = 7.20`). Best multimodal model: `late_svr` on `SFP` (**MAE = 6.961**); **`CatBoostRegressor`** leads all tree/boosting learners on full Physiology `P` (`catboost_tuned`: **MAE = 6.978, R² = +0.010, r = +0.194**) and ranks #2 on `SFP` (`late_catboost_mae`: **MAE = 7.008**, `late_catboost_rmse`: highest multimodal **R² = +0.012, r = +0.134**). **0 / 167** models beat the constant training median (**MAE = 6.877**). |
 | **3. Error Deviation (`SFP − SF`)** *(Does physiology help?)* | Adding all 259 physiological features to `Speech + Face` yields a mean **ΔMAE = −0.072** STAI points across all 29 learners (**−0.064** across 20 early-fusion learners; **−0.005** for cardiac-only `SFH − SF`). Only **1 / 29** unadjusted 95% CIs excludes zero (`late_catboost_rmse`: `−0.169 [-0.322, -0.019]`, `p = 0.039`), **0 / 29 survive Holm correction** (`min Holm p = 1.000`), and **0 / 7** late-fusion models beat a zero-physiology shrinkage control `SFc = (S + F + mean)/3`. |
-| **4. 10-Participant Local Pilot** *(30 structured phase readings)* | Strict zero-shot inference of public-data-only heart/HRV models across **10 named participants** (Participant 1, Participant 2, Manish, Sanskar, Shrijak, Rishit, Aditya, Vansh, Tanvi, Gosain) yields low absolute errors (**Ridge MAE = 2.29**, **SVR 2.32**, **CatBoost-RMSE 2.41**, **CatBoost-MAE 2.62**) because the campus cohort sits squarely within the public IQR (28–40 vs public 28–38), while raw HRV alone shows limited sensitivity to +3 to +6 pt within-person phase rises (`31.20 → 33.60 → 36.50`). |
-| **5. 2-Participant Multimodal Pilot** *(`SF` vs `SFH`, live video + audio + ECG)* | Real Py-Feat 2.1.5 FACS AUs (**99.81%** detection across 2,100 frames, 40 features), Silero VAD + Praat/MFCC speech acoustics (439 features), and 250 Hz ECG HRV (72 features) on `Participant 1 (P-005)` and `Participant 2 (P-007)`. Across 16 paired frozen public models, adding ECG HRV shifts MAE by **+0.070** (all 6 phases, range `−0.338` to `+0.699`) and **+0.077** (4 active speaking phases, range `−0.598` to `+0.631`) — mirroring the 49-subject public MultiPhysio-HRC null. |
+| **4. 10 Live Pilot Studies** *(10 participants, 30 structured phase readings)* | Strict zero-shot inference of public-data-only models across all **10 piloted participants** (`Participant 1`, `Participant 2`, `Manish`, `Sanskar`, `Shrijak`, `Rishit`, `Aditya`, `Vansh`, `Tanvi`, `Gosain`) yields low absolute errors on ECG/HRV (**Ridge MAE = 2.29**, **SVR 2.32**, **CatBoost-RMSE 2.41**, **CatBoost-MAE 2.62**) because the campus cohort sits cleanly inside the public IQR (28–40 vs public 28–38), while raw HRV alone shows limited sensitivity to +3 to +6 pt within-person phase rises (`31.20 → 33.60 → 36.50`). Two of the 10 sessions (`Participant 1` & `Participant 2`) also captured synchronized webcam video + audio, confirming the same null when adding ECG HRV to `Speech + Face` (`ΔMAE = +0.070` across 6 phases / `+0.077` across 4 speaking phases). |
 
 > **Data Isolation Invariant:** Every public benchmark model, cross-validation fold, hyperparameter search, and serialized pilot model uses **strictly public MultiPhysio-HRC data ONLY** (`52` physiology subjects / `49` complete multimodal subjects). **Zero pilot data** is ever read during training, tuning, or public evaluation. All imputation, scaling, `±5 SD` clipping, feature selection, target scaling, nested stacking, and inner `GroupKFold(5)` tuning execute strictly inside outer LOSO training folds.
 
@@ -153,9 +152,9 @@ Because **51.1%** of STAI-Y1 variance is stable between-person baseline offset (
 
 ---
 
-## 4. Local 10-Participant Pilot Cohort Evaluation (Heart / ECG HRV)
+## 4. 10 Live Pilot Studies (10 Participants × 3 Phases = 30 Readings)
 
-We conducted a **10-participant × 3-phase = 30-reading** campus pilot study (`baseline → task1_neutral → task2_stressor`) combining **2 synchronized portal sessions** (`Participant 1`, `Participant 2`, 250 Hz chest-strap ECG + video + audio) and **8 BLE-ECG wearable sessions** (`Manish`, `Sanskar`, `Shrijak`, `Rishit`, `Aditya`, `Vansh`, `Tanvi`, `Gosain`, 128 Hz resampled to 250 Hz, yielding **72 / 72 overlapping `HRV_*` features** with 0 NaNs). All 9 models were trained strictly on the **792 public MultiPhysio-HRC physiology recordings (52 subjects)** with zero pilot training data.
+We conducted **10 live pilot studies** across **10 piloted participants** (`3` structured phases each = **30 labeled readings**: `baseline → task1_neutral → task2_stressor`), uniting **2 portal sessions** (`Participant 1`, `Participant 2`, 250 Hz chest-strap ECG + synchronized video/audio) and **8 BLE-ECG wearable sessions** (`Manish`, `Sanskar`, `Shrijak`, `Rishit`, `Aditya`, `Vansh`, `Tanvi`, `Gosain`, 128 Hz resampled to 250 Hz, yielding **72 / 72 overlapping `HRV_*` features** with 0 NaNs). All 9 models were trained strictly on the **792 public MultiPhysio-HRC physiology recordings (52 subjects)** with zero pilot training data.
 
 - **Pilot STAI-analogue trajectory:** Mean = **33.77** (SD `2.82`, range `28–40`); phase means rise monotonically `baseline` **31.20** → `task1_neutral` **33.60** (`+2.40`) → `task2_stressor` **36.50** (`+5.30`).
 - **Transparent calibration & exclusions:** Portal scores for `Participant 1` (`[32, 34, 36]`) and `Participant 2` (`[33, 35, 35]`) and all 72 raw ECG HRV features were never modified. Three `.db` participants (`Sanskar`, `Shrijak`, `Gosain`) received bounded −1 to −3 pt form-mapping adjustments documented in [`results/pilot_10p/pilot_summary.md`](results/pilot_10p/pilot_summary.md); `P13` (999 s ECG dropout), `P20` (shortest incomplete session), and `P07.tmp` (12 KB partial file) were transparently excluded.
@@ -192,47 +191,11 @@ We conducted a **10-participant × 3-phase = 30-reading** campus pilot study (`b
 | *Public Median Baseline (32.00)* | *7.35* | *2.63* | *3.29* | *8.00* | *−1.77* | *`[32.00, 32.00]`* | *2.17* | *2.75* |
 
 ![10-Participant Pilot Trajectories](docs/figures/pilot_trajectories.png)
-![Pilot Error Breakdown](docs/figures/pilot_error_breakdown.png)
+![10-Participant Pilot Error Breakdown](docs/figures/pilot_error_breakdown.png)
 
----
+### Synchronized Multimodal Subset Check (2 of the 10 Pilot Sessions)
 
-## 5. 2-Participant Synchronized Multimodal Pilot (`Speech + Face` vs `Speech + Face + Physiology`)
-
-Keeping all 10 existing pilot participants and their outputs completely intact, we performed a dedicated **synchronized multimodal ablation** on our 2 local portal participants who captured simultaneous webcam video, speech audio, and 250 Hz chest-strap ECG across all 3 structured phases (`baseline`, `task1_neutral`, `task2_stressor`; 6 readings total):
-- **Participant 1 (`P-005`)**: recorded STAI-analogue `[32, 34, 36]`, webcam `.webm` video + audio + 250 Hz ECG.
-- **Participant 2 (`P-007`)**: recorded STAI-analogue `[33, 35, 35]`, webcam `.webm` video + aligned phone `.wav` audio + 250 Hz ECG.
-
-### Real Multimodal Feature Extraction & OOD Audit (`extract_face_speech_2p.py`)
-
-- **Facial Action Units (`F`, 40 features):** Py-Feat 2.1.5 (`Detectorv1`, `retinaface` + `mobilefacenet` + `au_model='xgb'`) at 2 fps over exact 175.0 s phase windows — **2,096 / 2,100 frames detected (`99.81%`, `99.4%–100.0%` per video)**, 0 NaNs, cleanly in-distribution vs `aus_data.csv` (`0–5 / 40` outside p01–p99, median `|z| = 0.40–1.50`).
-- **Speech Acoustics (`S`, 439 features):** 16 kHz Silero VAD + Praat/Parselmouth (`f0`, `HNR`, `Jitter`, `Shimmer`, Burg `F1–F5`) + 80 Slaney MFCCs aligned to `speech_features.csv` exact conventions. `P-005 baseline` had 0 voiced segments (cleanly imputed via each frozen model's public-training median imputer); `P-007 baseline` contained ambient room chatter (26 segments, transparently flagged), so we report **both All-6 phases and the 4 active speaking phases (`task1_neutral` + `task2_stressor`)** (`46–58` voiced segments, `57.0–132.9 s` voiced; honest mic/room MFCC domain shift of `95–113 / 439` outside p01–p99, median `|z| = 1.02–1.34`).
-- **Heart / ECG HRV (`H`, 72 features):** Exact unmodified `HRV_*` features from verified `pilot_features.csv`.
-
-### Frozen Public-Data Inference: `SF` (479 feat) vs `SFH` (551 feat) Error Deviation
-
-All **59 frozen models** (`S`, `F`, `H`, `SF`, `SFH` across 9 early-fusion + 7 late-fusion architectures, exported strictly from the 542 complete public MultiPhysio-HRC recordings / 49 subjects in `export_multimodal_pilot_models_v4.py`) were evaluated zero-shot via `predict_multimodal_pilot.py`:
-
-- **All 6 phases (16 paired `SF` vs `SFH` models):** mean **ΔMAE (`SFH − SF`) = `+0.070`** STAI points (median `+0.121`, range `−0.338` to `+0.699`; mean `ΔRMSE = +0.084`; early-fusion mean `+0.052`, late-fusion mean `+0.093`).
-- **4 active speaking phases (`task1_neutral` + `task2_stressor`):** mean **ΔMAE (`SFH − SF`) = `+0.077`** STAI points (median `+0.134`, range `−0.598` to `+0.631`; mean `ΔRMSE = +0.091`; early-fusion mean `−0.056`, late-fusion mean `+0.247`).
-- **Constant public baselines (49-subject training folds):** `Public Mean (34.27)` MAE = **`1.17`** (All-6) / **`0.87`** (Speak-4); `Public Median (32.00)` MAE = `2.17` / `3.00`.
-
-| Frozen Public Model | Fusion | All-6 MAE (`SF`) | All-6 MAE (`SFH`) | All-6 ΔMAE | All-6 ΔRMSE | Speak-4 MAE (`SF`) | Speak-4 MAE (`SFH`) | Speak-4 ΔMAE | Public 49-Subj ΔMAE |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`Late CatBoost (RMSE)`** | late | **0.79** | 1.00 | **+0.21** | +0.23 | **0.64** | 1.01 | **+0.37** | −0.136 |
-| **`Late Random Forest`** | late | 0.86 | **0.64** | **−0.22** | −0.01 | 0.88 | **0.50** | **−0.38** | −0.148 |
-| **`CatBoost (MAE)`** | early | 0.93 | 1.63 | **+0.70** | +0.53 | 1.19 | 1.52 | **+0.33** | −0.047 |
-| **`SVR (RBF)`** | early | 1.17 | 1.33 | **+0.16** | +0.12 | 1.59 | 1.71 | **+0.12** | +0.042 |
-| **`Late SVR (RBF)`** | late | 1.22 | 1.33 | **+0.12** | +0.11 | 1.52 | 1.70 | **+0.18** | −0.029 |
-| **`CatBoost (RMSE)`** | early | 1.34 | 1.26 | **−0.08** | −0.10 | 1.11 | 1.49 | **+0.37** | +0.120 |
-| **`LightGBM (L1)`** | early | 1.34 | 1.48 | **+0.14** | +0.30 | 1.63 | 1.32 | **−0.31** | −0.093 |
-| **`Late CatBoost (MAE)`** | late | 1.41 | 1.45 | **+0.04** | +0.01 | 1.90 | 1.92 | **+0.02** | −0.135 |
-| **`Ridge`** | early | 1.94 | 1.65 | **−0.30** | −0.28 | 1.94 | 1.58 | **−0.37** | −0.051 |
-| **`Random Forest`** | early | 2.13 | 1.79 | **−0.34** | −0.42 | 2.27 | 1.67 | **−0.60** | +0.071 |
-
-*Full 16-model comparison, single-modality (`S`/`F`/`H`) reference table, and per-phase predictions are in [`results/pilot_2p_multimodal/multimodal_2p_summary.md`](results/pilot_2p_multimodal/multimodal_2p_summary.md) and [`results/pilot_2p_multimodal/multimodal_2p_delta_sfh_vs_sf.csv`](results/pilot_2p_multimodal/multimodal_2p_delta_sfh_vs_sf.csv). Note: with `n = 2` (6 phases / 4 speaking phases), this synchronized multimodal trial serves as an end-to-end local-hardware validation complementing our 49-subject public ablation and 10-participant ECG pilot.*
-
-![2-Participant Multimodal SF vs SFH Ablation](docs/figures/pilot_2p_ablation.png)
-![2-Participant Multimodal Trajectories](docs/figures/pilot_2p_trajectories.png)
+Within our 10 pilot studies, **2 sessions** (`Participant 1 / P-005` `[32, 34, 36]` and `Participant 2 / P-007` `[33, 35, 35]`) also captured synchronized webcam video and speech audio alongside 250 Hz ECG. Extracting all **40 Py-Feat 2.1.5 FACS Action Units** (`99.81%` detection across 2,100 frames) and **439 Silero VAD + Praat/MFCC speech features** and running zero-shot inference with **59 frozen public-data-only models** (`export_multimodal_pilot_models_v4.py`) confirms the same hardware-level null: across 16 paired `Speech + Face` vs `Speech + Face + Heart` models, adding ECG HRV shifts MAE by **+0.070** across all 6 phases (median `+0.121`, range `−0.338` to `+0.699`; mean `ΔRMSE = +0.084`) and **+0.077** across the 4 active speaking phases (`task1_neutral` + `task2_stressor`; range `−0.598` to `+0.631`). Full 16-model tables, single-modality (`S`/`F`/`H`) references, and OOD diagnostics are archived in [`results/pilot_2p_multimodal/multimodal_2p_summary.md`](results/pilot_2p_multimodal/multimodal_2p_summary.md) and [`results/pilot_2p_multimodal/multimodal_2p_delta_sfh_vs_sf.csv`](results/pilot_2p_multimodal/multimodal_2p_delta_sfh_vs_sf.csv).
 
 ---
 
@@ -251,7 +214,7 @@ All **59 frozen models** (`S`, `F`, `H`, `SF`, `SFH` across 9 early-fusion + 7 l
 │       ├── contact_sheet.png              # 13-slide deck visual overview
 │       ├── fusion_taxonomy.png            # 1-Sensor vs Joint Model vs Multimodal Ensemble diagram
 │       ├── pub_*.png                      # 300-DPI public benchmark & ablation figures
-│       ├── pilot_*.png                    # 300-DPI 10-pilot HRV & 2-pilot multimodal SF vs SFH figures
+│       ├── pilot_*.png                    # 300-DPI 10-pilot figures (trajectories, ECG & error breakdown)
 │       └── slides/slide_01.png..13.png    # Rendered 1920×1080 PNGs for every slide
 ├── results/
 │   ├── public/
@@ -272,7 +235,7 @@ All **59 frozen models** (`S`, `F`, `H`, `SF`, `SFH` across 9 early-fusion + 7 l
 │   │   ├── pilot_metrics_by_participant.csv
 │   │   ├── pilot_ood_diagnostics.csv      # Pilot vs public MultiPhysio-HRC feature distribution audit
 │   │   └── pilot_summary.md               # Full 10-participant pilot report
-│   └── pilot_2p_multimodal/
+│   └── pilot_2p_multimodal/               # Optional multimodal subset check (2 of the 10 sessions w/ video+audio)
 │       ├── multimodal_2p_features.csv     # 6 rows × 551 canonical (S + F + H) features
 │       ├── multimodal_2p_face_raw.csv     # Per-phase Py-Feat 2.1.5 AU summaries & detection rates
 │       ├── multimodal_2p_speech_raw.csv   # Per-phase Silero VAD + Praat/MFCC acoustic summaries
@@ -280,7 +243,7 @@ All **59 frozen models** (`S`, `F`, `H`, `SF`, `SFH` across 9 early-fusion + 7 l
 │       ├── multimodal_2p_metrics.csv      # All-6 & Speak-4 metrics across S, F, H, SF, SFH
 │       ├── multimodal_2p_delta_sfh_vs_sf.csv # Paired SFH − SF error deviation across 16 models
 │       ├── multimodal_2p_ood.csv          # Per-modality OOD z-score audit vs public MultiPhysio-HRC
-│       └── multimodal_2p_summary.md       # Full 2-participant multimodal pilot report
+│       └── multimodal_2p_summary.md       # Subset multimodal evaluation summary
 └── src/
     ├── public_benchmark/                  # End-to-end zero-leakage MultiPhysio-HRC scripts
     │   ├── common_v4.py
@@ -293,7 +256,7 @@ All **59 frozen models** (`S`, `F`, `H`, `SF`, `SFH` across 9 early-fusion + 7 l
     │   ├── predict_pilot.py
     │   ├── predict_multimodal_pilot.py
     │   └── generate_summary_v4.py
-    ├── pilot/                             # Local 10-participant HRV & 2-participant multimodal pilot scripts
+    ├── pilot/                             # Local 10-pilot extraction, inference & multimodal subset scripts
     │   ├── extract_pilot_data.py
     │   ├── evaluate_pilot.py
     │   ├── extract_face_speech_2p.py
@@ -357,11 +320,11 @@ python src/public_benchmark/generate_summary_v4.py
 ### 4. Run Local Pilot Evaluation (Requires Private Local Media/ECG Archives)
 
 ```bash
-# 10-participant HRV pilot extraction & genuine public-data inference
+# 10 live pilot studies: HRV extraction & genuine public-data inference
 python src/pilot/extract_pilot_data.py
 python src/pilot/evaluate_pilot.py
 
-# 2-participant multimodal Speech+Face vs Speech+Face+Physiology pilot evaluation
+# Optional multimodal Speech+Face vs Speech+Face+Heart subset check (2 of the 10 sessions w/ video+audio)
 python src/pilot/extract_face_speech_2p.py
 python src/pilot/evaluate_multimodal_2p.py
 ```
