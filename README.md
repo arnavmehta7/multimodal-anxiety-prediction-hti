@@ -72,6 +72,12 @@ We audited and reproduced **Bussolan et al. (2025)** (*MultiPhysio-HRC*, arXiv:2
 
 All **49 complete-modality participants (542 recordings)** were evaluated on identical Leave-One-Subject-Out folds on the deployable raw STAI-Y1 scale (`20–80`, mean `33.91`, SD `8.65`, median `32`, IQR `28–38`). Feature counts: Speech `S` = **439**, Face `F` = **40**, Physiology `P` = **259** (`72` HRV + `137` EDA + `16` EMG + `34` RESP/RRV), Heart-only `H` = **72**, Combined `SF` = **479**, `SFH` = **551**, `SFP` = **738**.
 
+### How We Combine Sensors (Visual Taxonomy Used Across All Charts)
+
+All benchmark and ablation figures use a consistent encoding to separate **Single-Sensor** (`●` slate, 1 modality), **Joint Multimodal / Early Fusion** (`■` teal, 1 model trained on concatenated features), and **Multimodal Ensemble / Late Fusion & Stacking** (`▲` ochre, separate per-modality models combined across modalities):
+
+![How We Combine Sensors — Single Sensor, Joint Model, and Multimodal Ensemble Taxonomy](docs/figures/fusion_taxonomy.png)
+
 ![Dataset Distribution](docs/figures/pub_eda_distribution.png)
 
 ### Headline Model Performance Across Modality Sets (Per-Subject Mean MAE, STAI Points)
@@ -230,6 +236,7 @@ All **59 frozen models** (`S`, `F`, `H`, `SF`, `SFH` across 9 early-fusion + 7 l
 ├── docs/
 │   └── figures/
 │       ├── contact_sheet.png              # 13-slide deck visual overview
+│       ├── fusion_taxonomy.png            # 1-Sensor vs Joint Model vs Multimodal Ensemble diagram
 │       ├── pub_*.png                      # 300-DPI public benchmark & ablation figures
 │       ├── pilot_*.png                    # 300-DPI 10-pilot HRV & 2-pilot multimodal SF vs SFH figures
 │       └── slides/slide_01.png..13.png    # Rendered 1920×1080 PNGs for every slide
