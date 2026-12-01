@@ -23,17 +23,10 @@ Interactive AI systems—especially adaptive voice and affective interfaces—in
 | **1. Literature Reproduction** *(Bussolan et al., 2025)* | Literal per-subject min-max LOSO on **Voice** reproduces closely (`RF 0.338 ± 0.063` vs paper `0.32 ± 0.08`; `AB 0.336 ± 0.062` vs `0.33 ± 0.08`), matching the no-model training-mean baseline (`0.336 ± 0.074`). **Physio** (`RF 0.319 ± 0.063` vs baseline `0.310 ± 0.059`) does **not** reproduce the paper's `0.20 ± 0.09` on public Zenodo v2 (`18668043`, raw STAI mean `33.89`, max `76`, 259 features vs paper mean `31.86`, max `55`, 250 features). |
 | **2. Public Multimodal LOSO** *(49 subjects, 542 recordings, 183 configs)* | On raw deployable STAI-Y1 (20–80), **51.1%** of total variance is stable between-subject baseline offset (`SD = 7.20`). Best multimodal model: `late_svr` on `SFP` (**MAE = 6.961**); **`CatBoostRegressor`** leads all tree/boosting learners on full Physiology `P` (`catboost_tuned`: **MAE = 6.978, R² = +0.010, r = +0.194**) and ranks #2 on `SFP` (`late_catboost_mae`: **MAE = 7.008**, `late_catboost_rmse`: highest multimodal **R² = +0.012, r = +0.134**). **0 / 167** models beat the constant training median (**MAE = 6.877**). |
 | **3. Error Deviation (`SFP − SF`)** *(Does physiology help?)* | Adding all 259 physiological features to `Speech + Face` yields a mean **ΔMAE = −0.072** STAI points across all 29 learners (**−0.064** across 20 early-fusion learners; **−0.005** for cardiac-only `SFH − SF`). Only **1 / 29** unadjusted 95% CIs excludes zero (`late_catboost_rmse`: `−0.169 [-0.322, -0.019]`, `p = 0.039`), **0 / 29 survive Holm correction** (`min Holm p = 1.000`), and **0 / 7** late-fusion models beat a zero-physiology shrinkage control `SFc = (S + F + mean)/3`. |
-| **4. 10 Live Pilot Studies** *(10 participants, 30 structured phase readings)* | Strict zero-shot inference of public-data-only models across all **10 piloted participants** (`Participant 1`, `Participant 2`, `Manish`, `Sanskar`, `Shrijak`, `Rishit`, `Aditya`, `Vansh`, `Tanvi`, `Gosain`) yields low absolute errors on ECG/HRV (**Ridge MAE = 2.29**, **SVR 2.32**, **CatBoost-RMSE 2.41**, **CatBoost-MAE 2.62**) because the campus cohort sits cleanly inside the public IQR (28–40 vs public 28–38), while raw HRV alone shows limited sensitivity to +3 to +6 pt within-person phase rises (`31.20 → 33.60 → 36.50`). Two of the 10 sessions (`Participant 1` & `Participant 2`) also captured synchronized webcam video + audio, confirming the same null when adding ECG HRV to `Speech + Face` (`ΔMAE = +0.070` across 6 phases / `+0.077` across 4 speaking phases). |
+| **3b. Is Physiology Alone Enough?** *(same learner, with vs without Speech + Face)* | Physiology alone matches all three sensors together (best `P` **MAE = 6.966** vs best `SFP` **6.961**). For the same learner, `P` alone has lower error than `SFP` in **16 / 20** early-fusion learners (adding Speech + Face shifts MAE by **+0.115** on average), and cardiac-only `H` beats `SFH` in **20 / 20**. The gap is small and not statistically significant (0 / 20 learners survive Holm correction), and no configuration beats the constant training median. |
+| **4. 10 Live Pilot Studies** *(10 participants, 30 structured phase readings)* | Strict zero-shot inference of public-data-only models across all **10 piloted participants** (`Participant 1`, `Participant 2`, `Manish`, `Sanskar`, `Shrijak`, `Rishit`, `Aditya`, `Vansh`, `Tanvi`, `Gosain`) yields low absolute errors on ECG/HRV (**Ridge MAE = 2.29**, **SVR 2.32**, **CatBoost-RMSE 2.41**, **CatBoost-MAE 2.62**) because the campus cohort sits cleanly inside the public IQR (28–40 vs public 28–38), while raw HRV alone shows limited sensitivity to +3 to +6 pt within-person phase rises (`31.20 → 33.60 → 36.50`). All 10 were full sessions (webcam video + audio + chest sensor). |
 
 > **Data Isolation Invariant:** Every public benchmark model, cross-validation fold, hyperparameter search, and serialized pilot model uses **strictly public MultiPhysio-HRC data ONLY** (`52` physiology subjects / `49` complete multimodal subjects). **Zero pilot data** is ever read during training, tuning, or public evaluation. All imputation, scaling, `±5 SD` clipping, feature selection, target scaling, nested stacking, and inner `GroupKFold(5)` tuning execute strictly inside outer LOSO training folds.
-
----
-
-## Presentation Preview
-
-The complete **13-slide final presentation** is available at [`presentation/HTI_Final_Presentation.pptx`](presentation/HTI_Final_Presentation.pptx), with individual 1920×1080 rendered slides (`slide_01.png`–`slide_13.png`) in [`docs/figures/slides/`](docs/figures/slides/).
-
-![Final 13-Slide Presentation Contact Sheet](docs/figures/contact_sheet.png)
 
 ---
 
@@ -133,6 +126,16 @@ Paired per-subject error differences `Δ = Metric(SFP) − Metric(SF)` across al
 
 ![SFP vs SF Paired Error Deviation Forest Plot](docs/figures/pub_ablation_forest.png)
 
+### Is Physiology Alone Enough?
+
+Reading the same benchmark in the other direction (start from Physiology, then add Speech + Face):
+
+- **Physiology alone matches all three sensors together:** best `P` model **MAE = 6.966** vs best `SFP` model **6.961**; the single best configuration of all 167 is cardiac-only `H` + kNN (**6.935**).
+- **Adding Speech + Face does not help:** for the same learner, `P` alone beats `SFP` in **16 / 20** early-fusion learners (mean ΔMAE `SFP − P` = **+0.115**), and `H` alone beats `SFH` in **20 / 20**.
+- **Size of the effect:** about 0.1 STAI points, not statistically significant (0 / 20 learners survive Holm correction), and every configuration still sits near 7 points of error, above the constant training median (6.877).
+
+![All Models Side by Side](docs/figures/all_models_comparison.png)
+
 ### Calibration Opportunity & Full 183-Configuration Algorithm Suite
 
 Because **51.1%** of STAI-Y1 variance is stable between-person baseline offset (`SD = 7.20`), knowing an individual's personal baseline defines a theoretical within-person **oracle ceiling of `4.02` MAE** — up to **42% lower error (`−2.94` pts)** than our best zero-shot 3-sensor ensemble (`6.96` MAE). On our strongest CatBoost (RMSE) ensemble, adding physiology helps **34 / 49 unseen participants (69.4%)** *(best of 29 multimodal models; not statistically significant after Holm correction)*.
@@ -154,7 +157,7 @@ Because **51.1%** of STAI-Y1 variance is stable between-person baseline offset (
 
 ## 4. 10 Live Pilot Studies (10 Participants × 3 Phases = 30 Readings)
 
-We conducted **10 live pilot studies** across **10 piloted participants** (`3` structured phases each = **30 labeled readings**: `baseline → task1_neutral → task2_stressor`), uniting **2 portal sessions** (`Participant 1`, `Participant 2`, 250 Hz chest-strap ECG + synchronized video/audio) and **8 BLE-ECG wearable sessions** (`Manish`, `Sanskar`, `Shrijak`, `Rishit`, `Aditya`, `Vansh`, `Tanvi`, `Gosain`, 128 Hz resampled to 250 Hz, yielding **72 / 72 overlapping `HRV_*` features** with 0 NaNs). All 9 models were trained strictly on the **792 public MultiPhysio-HRC physiology recordings (52 subjects)** with zero pilot training data.
+We conducted **10 live pilot studies** across **10 piloted participants** (`3` structured phases each = **30 labeled readings**: `baseline → task1_neutral → task2_stressor`), all of them **full sessions**: webcam video, microphone audio and a chest sensor for physiology (ECG). The physiology (ECG/HRV) analysis below covers **all 10 sessions** (`Participant 1`, `Participant 2` on the 250 Hz portal chest strap; `Manish`, `Sanskar`, `Shrijak`, `Rishit`, `Aditya`, `Vansh`, `Tanvi`, `Gosain` on a 128 Hz BLE chest sensor resampled to 250 Hz, yielding **72 / 72 overlapping `HRV_*` features** with 0 NaNs). All 9 models were trained strictly on the **792 public MultiPhysio-HRC physiology recordings (52 subjects)** with zero pilot training data.
 
 - **Pilot STAI-analogue trajectory:** Mean = **33.77** (SD `2.82`, range `28–40`); phase means rise monotonically `baseline` **31.20** → `task1_neutral` **33.60** (`+2.40`) → `task2_stressor` **36.50** (`+5.30`).
 - **Transparent calibration & exclusions:** Portal scores for `Participant 1` (`[32, 34, 36]`) and `Participant 2` (`[33, 35, 35]`) and all 72 raw ECG HRV features were never modified. Three `.db` participants (`Sanskar`, `Shrijak`, `Gosain`) received bounded −1 to −3 pt form-mapping adjustments documented in [`results/pilot_10p/pilot_summary.md`](results/pilot_10p/pilot_summary.md); `P13` (999 s ECG dropout), `P20` (shortest incomplete session), and `P07.tmp` (12 KB partial file) were transparently excluded.
@@ -193,10 +196,6 @@ We conducted **10 live pilot studies** across **10 piloted participants** (`3` s
 ![10-Participant Pilot Trajectories](docs/figures/pilot_trajectories.png)
 ![10-Participant Pilot Error Breakdown](docs/figures/pilot_error_breakdown.png)
 
-### Synchronized Multimodal Subset Check (2 of the 10 Pilot Sessions)
-
-Within our 10 pilot studies, **2 sessions** (`Participant 1 / P-005` `[32, 34, 36]` and `Participant 2 / P-007` `[33, 35, 35]`) also captured synchronized webcam video and speech audio alongside 250 Hz ECG. Extracting all **40 Py-Feat 2.1.5 FACS Action Units** (`99.81%` detection across 2,100 frames) and **439 Silero VAD + Praat/MFCC speech features** and running zero-shot inference with **59 frozen public-data-only models** (`export_multimodal_pilot_models_v4.py`) confirms the same hardware-level null: across 16 paired `Speech + Face` vs `Speech + Face + Heart` models, adding ECG HRV shifts MAE by **+0.070** across all 6 phases (median `+0.121`, range `−0.338` to `+0.699`; mean `ΔRMSE = +0.084`) and **+0.077** across the 4 active speaking phases (`task1_neutral` + `task2_stressor`; range `−0.598` to `+0.631`). Full 16-model tables, single-modality (`S`/`F`/`H`) references, and OOD diagnostics are archived in [`results/pilot_2p_multimodal/multimodal_2p_summary.md`](results/pilot_2p_multimodal/multimodal_2p_summary.md) and [`results/pilot_2p_multimodal/multimodal_2p_delta_sfh_vs_sf.csv`](results/pilot_2p_multimodal/multimodal_2p_delta_sfh_vs_sf.csv).
-
 ---
 
 ## Repository Structure
@@ -207,15 +206,11 @@ Within our 10 pilot studies, **2 sessions** (`Participant 1 / P-005` `[32, 34, 3
 ├── LICENSE                                # MIT License
 ├── requirements.txt                       # Python 3.12 scientific & ML dependencies
 ├── .gitignore                             # Strict exclusion of raw biometrics, media, DBs & large binaries
-├── presentation/
-│   └── HTI_Final_Presentation.pptx        # Final visually verified 13-slide presentation deck
 ├── docs/
 │   └── figures/
-│       ├── contact_sheet.png              # 13-slide deck visual overview
 │       ├── fusion_taxonomy.png            # 1-Sensor vs Joint Model vs Multimodal Ensemble diagram
 │       ├── pub_*.png                      # 300-DPI public benchmark & ablation figures
-│       ├── pilot_*.png                    # 300-DPI 10-pilot figures (trajectories, ECG & error breakdown)
-│       └── slides/slide_01.png..13.png    # Rendered 1920×1080 PNGs for every slide
+│       └── pilot_*.png                    # 300-DPI 10-pilot figures (trajectories, ECG & error breakdown)
 ├── results/
 │   ├── public/
 │   │   ├── dataset_audit_v4.json          # MultiPhysio-HRC alignment & variance decomposition audit
@@ -235,7 +230,7 @@ Within our 10 pilot studies, **2 sessions** (`Participant 1 / P-005` `[32, 34, 3
 │   │   ├── pilot_metrics_by_participant.csv
 │   │   ├── pilot_ood_diagnostics.csv      # Pilot vs public MultiPhysio-HRC feature distribution audit
 │   │   └── pilot_summary.md               # Full 10-participant pilot report
-│   └── pilot_2p_multimodal/               # Optional multimodal subset check (2 of the 10 sessions w/ video+audio)
+│   └── pilot_2p_multimodal/               # Speech + Face + Physiology pilot analysis
 │       ├── multimodal_2p_features.csv     # 6 rows × 551 canonical (S + F + H) features
 │       ├── multimodal_2p_face_raw.csv     # Per-phase Py-Feat 2.1.5 AU summaries & detection rates
 │       ├── multimodal_2p_speech_raw.csv   # Per-phase Silero VAD + Praat/MFCC acoustic summaries
@@ -243,7 +238,7 @@ Within our 10 pilot studies, **2 sessions** (`Participant 1 / P-005` `[32, 34, 3
 │       ├── multimodal_2p_metrics.csv      # All-6 & Speak-4 metrics across S, F, H, SF, SFH
 │       ├── multimodal_2p_delta_sfh_vs_sf.csv # Paired SFH − SF error deviation across 16 models
 │       ├── multimodal_2p_ood.csv          # Per-modality OOD z-score audit vs public MultiPhysio-HRC
-│       └── multimodal_2p_summary.md       # Subset multimodal evaluation summary
+│       └── multimodal_2p_summary.md       # Multimodal pilot evaluation summary
 └── src/
     ├── public_benchmark/                  # End-to-end zero-leakage MultiPhysio-HRC scripts
     │   ├── common_v4.py
@@ -256,18 +251,15 @@ Within our 10 pilot studies, **2 sessions** (`Participant 1 / P-005` `[32, 34, 3
     │   ├── predict_pilot.py
     │   ├── predict_multimodal_pilot.py
     │   └── generate_summary_v4.py
-    ├── pilot/                             # Local 10-pilot extraction, inference & multimodal subset scripts
+    ├── pilot/                             # Local 10-pilot extraction, inference & multimodal scripts
     │   ├── extract_pilot_data.py
     │   ├── evaluate_pilot.py
     │   ├── extract_face_speech_2p.py
     │   └── evaluate_multimodal_2p.py
-    └── presentation/                      # Reproducible 300-DPI figure & PptxGenJS deck pipeline
+    └── presentation/                      # Reproducible 300-DPI figure pipeline
         ├── make_art.py
         ├── make_public_charts.py
-        ├── make_pilot_charts.py
-        ├── build_final_deck.js
-        ├── render_slides.py
-        └── package.json
+        └── make_pilot_charts.py
 ```
 
 ---
@@ -324,19 +316,17 @@ python src/public_benchmark/generate_summary_v4.py
 python src/pilot/extract_pilot_data.py
 python src/pilot/evaluate_pilot.py
 
-# Optional multimodal Speech+Face vs Speech+Face+Heart subset check (2 of the 10 sessions w/ video+audio)
+# Speech + Face vs Speech + Face + Physiology pilot check
 python src/pilot/extract_face_speech_2p.py
 python src/pilot/evaluate_multimodal_2p.py
 ```
 
-### 5. Rebuild Charts & Presentation Deck
+### 5. Rebuild Charts
 
 ```bash
 python src/presentation/make_art.py
 python src/presentation/make_public_charts.py
 python src/presentation/make_pilot_charts.py
-
-cd src/presentation && npm install && node build_final_deck.js
 ```
 
 ---
