@@ -1,0 +1,42 @@
+# Privacy & Raw Participant Data (NEVER commit)
+*.webm
+*.wav
+*.m4a
+*.mp4
+*.mp3
+*.ogg
+*.db
+*.sqlite
+*.sqlite3
+*.tmp
+participants.zip
+data/pilot_zip_extracted/
+portal/data/sessions/
+
+# Raw Public Dataset Archives & Large Intermediate Artifacts
+data/MultiPhysio-HRC/
+aus_data.csv
+speech_features.csv
+bio_features_60s.csv
+*.pkl
+*.joblib
+*.npy
+*.npz
+saved_models/
+saved_models_multimodal/
+preds/
+catboost_info/
+
+# Python / Node / OS Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+node_modules/
+package-lock.json
+.DS_Store
+Thumbs.db
+*.log
+deck.pdf

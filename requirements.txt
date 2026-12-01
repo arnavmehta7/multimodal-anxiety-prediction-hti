@@ -1,0 +1,23 @@
+# Core scientific stack & tabular multimodal ML (tested in Python 3.12 / conda env py3125)
+numpy>=1.26,<3.0
+pandas>=2.2
+scipy>=1.13
+scikit-learn>=1.5
+catboost>=1.2.7
+lightgbm>=4.5
+xgboost>=2.1
+joblib>=1.4
+
+# Physiological ECG / HRV signal processing
+neurokit2>=0.2.10
+
+# Plotting & presentation rendering
+matplotlib>=3.9
+seaborn>=0.13
+Pillow>=10.4
+
+# Optional: Multimodal 2-participant pilot extraction (Speech acoustics + Py-Feat facial AUs)
+# Install when reproducing raw video/audio extraction from local portal sessions:
+# librosa>=0.10
+# praat-parselmouth>=0.4.4
+# py-feat>=0.6.2

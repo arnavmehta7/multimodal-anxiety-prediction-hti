@@ -1,0 +1,19 @@
+participant_id,participant_name,session,phase,modality,n_features,n_missing,pct_missing,n_outside_public_p01_p99,pct_outside_public_p01_p99,median_abs_z,max_abs_z,max_abs_z_feature
+P-005,Participant 1,P-005_20261126T131116Z,baseline,S,439,439,100.0,0,,,,ALL_MISSING
+P-005,Participant 1,P-005_20261126T131116Z,task1_neutral,S,439,0,0.0,113,25.74,1.06,11.86,S__median_MFCCs_63
+P-005,Participant 1,P-005_20261126T131116Z,task2_stressor,S,439,0,0.0,100,22.78,1.34,8.23,S__median_MFCCs_58
+P-007,Participant 2,P-007_20261126T134038Z,baseline,S,439,0,0.0,72,16.4,1.04,7.22,S__std_MFCCs_75
+P-007,Participant 2,P-007_20261126T134038Z,task1_neutral,S,439,0,0.0,95,21.64,1.02,10.32,S__std_MFCCs_70
+P-007,Participant 2,P-007_20261126T134038Z,task2_stressor,S,439,0,0.0,112,25.51,1.24,10.27,S__mean_MFCCs_44
+P-005,Participant 1,P-005_20261126T131116Z,baseline,F,40,0,0.0,5,12.5,1.5,3.46,F__mean_Cheek_Raiser
+P-005,Participant 1,P-005_20261126T131116Z,task1_neutral,F,40,0,0.0,1,2.5,0.52,4.25,F__mean_Lid_Tightener
+P-005,Participant 1,P-005_20261126T131116Z,task2_stressor,F,40,0,0.0,1,2.5,0.69,1.94,F__mean_Lip_Corner_Puller
+P-007,Participant 2,P-007_20261126T134038Z,baseline,F,40,0,0.0,0,0.0,0.4,1.83,F__std_Lip_Suck
+P-007,Participant 2,P-007_20261126T134038Z,task1_neutral,F,40,0,0.0,1,2.5,0.79,3.45,F__mean_Lip_Tightener
+P-007,Participant 2,P-007_20261126T134038Z,task2_stressor,F,40,0,0.0,1,2.5,0.71,3.3,F__mean_Lip_Tightener
+P-005,Participant 1,P-005_20261126T131116Z,baseline,H,72,0,0.0,1,1.39,0.81,4.01,P__HRV_PSS
+P-005,Participant 1,P-005_20261126T131116Z,task1_neutral,H,72,0,0.0,1,1.39,0.89,4.62,P__HRV_PSS
+P-005,Participant 1,P-005_20261126T131116Z,task2_stressor,H,72,0,0.0,4,5.56,0.85,4.99,P__HRV_PSS
+P-007,Participant 2,P-007_20261126T134038Z,baseline,H,72,0,0.0,15,20.83,1.26,7.14,P__HRV_AI
+P-007,Participant 2,P-007_20261126T134038Z,task1_neutral,H,72,0,0.0,5,6.94,1.25,4.46,P__HRV_PSS
+P-007,Participant 2,P-007_20261126T134038Z,task2_stressor,H,72,0,0.0,23,31.94,1.32,4.79,P__HRV_PSS

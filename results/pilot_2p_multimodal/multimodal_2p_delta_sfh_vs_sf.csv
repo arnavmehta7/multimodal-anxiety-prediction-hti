@@ -1,0 +1,33 @@
+subset,n_readings,fusion_type,model,model_label,mae_SF,mae_SFH,delta_MAE_SFH_minus_SF,rmse_SF,rmse_SFH,delta_RMSE_SFH_minus_SF,p005_delta_MAE,p007_delta_MAE,readings_SFH_better,public_49subj_mae_SF,public_49subj_mae_SFH,public_49subj_delta_MAE
+all_6_phases,6,early,catboost_mae,CatBoost (MAE),0.9266,1.6254,0.6988,1.3274,1.8573,0.5299,0.6057,0.7919,0,7.2441,7.1971,-0.047
+all_6_phases,6,early,catboost_rmse,CatBoost (RMSE),1.3424,1.264,-0.0784,1.4993,1.403,-0.0963,0.0885,-0.2452,3,7.4054,7.5256,0.1202
+all_6_phases,6,early,svr,SVR (RBF),1.1672,1.3302,0.1629,1.4348,1.5506,0.1158,0.2844,0.0415,1,6.9993,7.0412,0.0419
+all_6_phases,6,early,ridge,Ridge,1.9448,1.6486,-0.2962,2.1037,1.8229,-0.2808,-0.1179,-0.4744,5,7.1056,7.0541,-0.0515
+all_6_phases,6,early,enet,ElasticNet,1.1968,1.1968,0.0,1.3681,1.3681,0.0,0.0,0.0,0,7.1621,7.1314,-0.0307
+all_6_phases,6,early,huber,Huber,1.7457,1.6552,-0.0905,2.0778,1.9347,-0.143,-0.0482,-0.1328,4,7.0209,7.0695,0.0486
+all_6_phases,6,early,lgbm_l1,LightGBM (L1),1.3444,1.4802,0.1358,1.505,1.8011,0.2961,0.4147,-0.1431,2,7.2488,7.1561,-0.0927
+all_6_phases,6,early,rf,Random Forest,2.1315,1.7937,-0.3378,2.4714,2.0559,-0.4154,-0.1479,-0.5277,5,7.4248,7.4959,0.0711
+all_6_phases,6,early,knn,kNN,1.7933,2.0667,0.2733,1.8758,2.1381,0.2623,0.5,0.0467,3,7.0684,7.0768,0.0084
+all_6_phases,6,late,late_catboost_mae,Late CatBoost (MAE),1.4118,1.4491,0.0373,1.6981,1.7114,0.0133,-0.0807,0.1553,2,7.126,6.9911,-0.1349
+all_6_phases,6,late,late_catboost_rmse,Late CatBoost (RMSE),0.7867,0.9974,0.2107,0.9055,1.1312,0.2257,-0.1491,0.5705,2,7.2154,7.0797,-0.1357
+all_6_phases,6,late,late_svr,Late SVR (RBF),1.2185,1.3337,0.1153,1.4396,1.5519,0.1123,0.2757,-0.0452,2,6.9864,6.9569,-0.0295
+all_6_phases,6,late,late_ridge,Late Ridge,1.6149,1.7411,0.1262,1.7515,1.9862,0.2347,0.3388,-0.0864,2,7.1092,7.05,-0.0592
+all_6_phases,6,late,late_enet,Late ElasticNet,1.1968,1.3401,0.1433,1.3681,1.5222,0.1542,0.1292,0.1574,2,7.0635,7.0315,-0.032
+all_6_phases,6,late,late_lgbm_l1,Late LightGBM (L1),1.2597,1.5061,0.2464,1.3968,1.7431,0.3463,0.1183,0.3745,3,7.1533,7.013,-0.1403
+all_6_phases,6,late,late_rf,Late Random Forest,0.8638,0.6389,-0.2249,0.8994,0.8942,-0.0052,-0.4373,-0.0125,4,7.298,7.1501,-0.1479
+speaking_4_phases,4,early,catboost_mae,CatBoost (MAE),1.1885,1.5222,0.3338,1.5958,1.8193,0.2235,0.4126,0.255,0,7.2441,7.1971,-0.047
+speaking_4_phases,4,early,catboost_rmse,CatBoost (RMSE),1.1128,1.4862,0.3734,1.3184,1.6176,0.2993,0.6911,0.0558,1,7.4054,7.5256,0.1202
+speaking_4_phases,4,early,svr,SVR (RBF),1.59,1.7126,0.1226,1.7398,1.8508,0.111,0.1324,0.1129,0,6.9993,7.0412,0.0419
+speaking_4_phases,4,early,ridge,Ridge,1.9428,1.5756,-0.3673,2.1643,1.8349,-0.3294,-0.3243,-0.4103,4,7.1056,7.0541,-0.0515
+speaking_4_phases,4,early,enet,ElasticNet,1.0904,1.0904,0.0,1.2996,1.2996,0.0,0.0,0.0,0,7.1621,7.1314,-0.0307
+speaking_4_phases,4,early,huber,Huber,2.3987,2.1914,-0.2072,2.5135,2.3185,-0.1949,-0.1545,-0.2599,4,7.0209,7.0695,0.0486
+speaking_4_phases,4,early,lgbm_l1,LightGBM (L1),1.627,1.3219,-0.3052,1.7478,1.7996,0.0519,0.3342,-0.9445,2,7.2488,7.1561,-0.0927
+speaking_4_phases,4,early,rf,Random Forest,2.2688,1.6713,-0.5975,2.4369,1.8906,-0.5463,-0.5916,-0.6034,4,7.4248,7.4959,0.0711
+speaking_4_phases,4,early,knn,kNN,1.62,1.765,0.145,1.7239,1.8059,0.082,0.45,-0.16,3,7.0684,7.0768,0.0084
+speaking_4_phases,4,late,late_catboost_mae,Late CatBoost (MAE),1.8977,1.9169,0.0192,2.0513,2.0611,0.0098,0.0252,0.0131,1,7.126,6.9911,-0.1349
+speaking_4_phases,4,late,late_catboost_rmse,Late CatBoost (RMSE),0.6428,1.0107,0.3679,0.7836,1.2015,0.4179,0.0139,0.7218,1,7.2154,7.0797,-0.1357
+speaking_4_phases,4,late,late_svr,Late SVR (RBF),1.5203,1.7007,0.1804,1.7078,1.8491,0.1413,0.2994,0.0615,1,6.9864,6.9569,-0.0295
+speaking_4_phases,4,late,late_ridge,Late Ridge,1.5795,2.1381,0.5586,1.7831,2.2995,0.5165,0.6065,0.5107,0,7.1092,7.05,-0.0592
+speaking_4_phases,4,late,late_enet,Late ElasticNet,1.0904,1.4425,0.3521,1.2996,1.6129,0.3133,0.2419,0.4623,0,7.0635,7.0315,-0.032
+speaking_4_phases,4,late,late_lgbm_l1,Late LightGBM (L1),1.4242,2.0556,0.6314,1.5703,2.1148,0.5445,0.2882,0.9745,1,7.1533,7.013,-0.1403
+speaking_4_phases,4,late,late_rf,Late Random Forest,0.8846,0.5022,-0.3825,0.9215,0.7346,-0.1868,-0.2374,-0.5275,3,7.298,7.1501,-0.1479
