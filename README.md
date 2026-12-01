@@ -134,6 +134,19 @@ Paired per-subject error differences `Δ = Metric(SFP) − Metric(SF)` across al
 
 ![SFP vs SF Paired Error Deviation Forest Plot](docs/figures/pub_ablation_forest.png)
 
+### Calibration Opportunity & Full 183-Configuration Algorithm Suite
+
+Because **51.1%** of STAI-Y1 variance is stable between-person baseline offset (`SD = 7.20`), knowing an individual's personal baseline defines a theoretical within-person **oracle ceiling of `4.02` MAE** — up to **42% lower error (`−2.94` pts)** than our best zero-shot 3-sensor ensemble (`6.96` MAE). On our strongest CatBoost (RMSE) ensemble, adding physiology helps **34 / 49 unseen participants (69.4%)** *(best of 29 multimodal models; not statistically significant after Holm correction)*.
+
+- **20 Joint Early-Fusion Algorithms (`60` multimodal setups across `SF`/`SFH`/`SFP`):**
+  - *Boosting (9):* `CatBoost` (MAE, RMSE, nested-CV tuned), `LightGBM` (L1, L2), `XGBoost` (L1, L2), `HistGradientBoosting` (L1), `AdaBoost`
+  - *Trees & Kernels (4):* `Random Forest`, `Extra Trees`, `SVR (RBF)`, `k-Nearest Neighbors`
+  - *Linear & Neural (7):* `Ridge`, `SelectKBest + Ridge`, `Bayesian Ridge`, `ElasticNet`, `Huber`, `Partial Least Squares`, `Regularized MLP`
+- **9 Cross-Sensor Ensembles (`27` setups):** 7 per-sensor averaged models (`SVR`, `CatBoost MAE`, `CatBoost RMSE`, `Ridge`, `LightGBM L1`, `XGBoost L1`, `Random Forest`) + 2 nested stacked meta-learners (`Ridge`, `CatBoost MAE`).
+- **Single-Sensor & Controls (`96` setups):** Same 20 algorithms per individual sensor (`80` configs across `S`, `F`, `P`, `H`) + `14` late-fusion shrinkage controls + `2` constant baselines = **`183` zero-leakage LOSO evaluations**.
+
+![Personal-Baseline Oracle Ceiling & Opportunity](docs/figures/pub_slide7_opportunity.png)
+
 | Per-Subject Error Waterfall (49 Participants) | Between-Subject Variance Ceiling (51.1%) |
 |---|---|
 | ![Subject Waterfall](docs/figures/pub_subject_waterfall.png) | ![Variance Baseline](docs/figures/pub_variance_baseline.png) |

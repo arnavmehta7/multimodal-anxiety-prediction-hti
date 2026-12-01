@@ -901,6 +901,145 @@ def make_subject_waterfall_and_variance():
     print("Wrote", out2)
 
 
+def make_slide7_opportunity():
+    """Slide 7 REDESIGN: Ultra-simple, honest 2-bar visual showing up to 42% oracle ceiling
+    (6.96 -> 4.02 pts with dashed/hatched oracle bar), 51.1%/48.9% variance strip, and
+    34/49 (69%) CatBoost Physiology win rate with honest multiple-testing qualifier."""
+    res = pd.read_csv(os.path.join(V4, "results_v4.csv"))
+    comp = pd.read_csv(os.path.join(V4, "modality_comparison_v4.csv"))
+    with open(os.path.join(V4, "table_v4.pkl"), "rb") as f:
+        df = pickle.load(f)
+    with open(os.path.join(V4, "dataset_audit_v4.json")) as f:
+        audit = json.load(f)
+
+    sub = df[df["complete"]]
+    oracle_mae = float(sub.groupby("ID")["STAI"].apply(lambda s: np.mean(np.abs(s - s.mean()))).mean())
+    best_sfp = float(res[res["feature_set"] == "SFP"]["MAE"].min())
+    drop_pts = best_sfp - oracle_mae
+    drop_pct = (drop_pts / best_sfp) * 100.0
+
+    cb_rmse_row = comp[(comp["family"] == "SFP_vs_SF") & (comp["model"] == "late_catboost_rmse")].iloc[0]
+    n_cb_better = int(cb_rmse_row["n_A_better"])
+    n_subj = int(audit["complete_multimodal_participants"])
+    cb_pct = round(100.0 * n_cb_better / n_subj)
+
+    btw = float(audit["variance_decomposition_complete"]["eta_squared_between_subject_share"]) * 100.0
+    wth = float(audit["variance_decomposition_complete"]["within_subject_variance_share"]) * 100.0
+    btw_sd = float(audit["variance_decomposition_complete"]["between_subject_sd_of_means"])
+    wth_sd = float(audit["variance_decomposition_complete"]["mean_within_subject_sd"])
+
+    fig = plt.figure(figsize=(5.88, 4.66), dpi=300)
+    fig.patch.set_facecolor(WHITE)
+
+    # Top panel: Clean 2-bar opportunity comparison with generous clearance below x-labels
+    ax = fig.add_axes([0.125, 0.445, 0.835, 0.43])
+    ax.set_facecolor(WHITE)
+
+    for gy in (2, 4, 6):
+        ax.axhline(gy, color=GRID, lw=0.85, zorder=0)
+
+    x0, x1 = 0.0, 1.32
+    bw = 0.56
+    # Bar 1: Solid Ochre (deployed best 3-sensor ensemble)
+    ax.bar(x0, best_sfp, width=bw, color=OCHRE, alpha=0.95, zorder=3)
+    # Bar 2: Hatched + dashed Teal outline (theoretical oracle ceiling, NOT a deployed model)
+    ax.bar(x1, oracle_mae, width=bw, color="#E3F2EE", edgecolor=TEAL, linewidth=1.9,
+           linestyle="--", hatch="///", zorder=3)
+
+    # Horizontal dashed guide from Bar 1 top across to Bar 2
+    ax.plot([x0 + bw / 2 + 0.04, x1 + bw / 2 + 0.02], [best_sfp, best_sfp],
+            color="#B8C5C0", lw=1.1, ls="--", zorder=2)
+
+    # Big crisp numerals above bars
+    ax.text(x0, best_sfp + 0.22, f"{best_sfp:.2f} pts", ha="center", va="bottom",
+            fontsize=14.2, fontweight="bold", color=OCHRE_DARK, zorder=5)
+    ax.text(x1, oracle_mae + 0.22, f"{oracle_mae:.2f} pts", ha="center", va="bottom",
+            fontsize=14.2, fontweight="bold", color=TEAL, zorder=5)
+
+    # Downward arrow + bold "up to −42% (−2.94 pts)" callout pill cleanly positioned above Bar 2
+    ax.annotate(
+        "",
+        xy=(x1, oracle_mae + 1.05),
+        xytext=(x1, best_sfp - 0.06),
+        arrowprops=dict(arrowstyle="-|>,head_length=0.52,head_width=0.34", color=TEAL, lw=2.2),
+        zorder=4,
+    )
+    ax.text(
+        x1, best_sfp + 0.30,
+        f"up to −{drop_pct:.0f}% (−{drop_pts:.2f} pts)",
+        ha="center", va="bottom", fontsize=10.6, fontweight="bold", color=WHITE, zorder=6,
+        bbox=dict(boxstyle="round,pad=0.32", fc=TEAL, ec="none")
+    )
+
+    ax.set_xticks([x0, x1])
+    ax.set_xticklabels(
+        ["Zero-shot 3-sensor\nensemble (best)", "Personal-baseline\nceiling (oracle)"],
+        fontsize=10.2, fontweight="bold", color=INK
+    )
+    ax.tick_params(axis="x", length=0, pad=6)
+    ax.set_xlim(-0.56, 1.94)
+    ax.set_ylim(0, 8.85)
+    ax.set_yticks([0, 2, 4, 6, 8])
+    ax.set_yticklabels(["0", "2", "4", "6", "8"], fontsize=9.8, color=MUTED)
+    ax.set_ylabel("Error (STAI points)", fontsize=10.0, color=MUTED)
+    clean_ax(ax, keep=("bottom", "left"))
+
+    # Crisp title + ENSEMBLE pill badge across top in true figure inches
+    fig.text(0.04, 0.942, "Unseen-person error vs personal-baseline oracle", fontsize=11.0, fontweight="bold",
+             color=INK, ha="left", va="center")
+    axp = fig.add_axes([0.755, 0.910, 0.22, 0.064])
+    axp.set_xlim(0.0, 1.30)
+    axp.set_ylim(0.0, 0.30)
+    axp.set_aspect("equal")
+    axp.axis("off")
+    badge = FancyBboxPatch((0.08, 0.03), 1.18, 0.24, boxstyle="round,pad=0.0,rounding_size=0.05",
+                           facecolor=OCHRE, edgecolor="none", zorder=5)
+    axp.add_patch(badge)
+    axp.scatter([0.22], [0.15], marker="^", s=26, color=WHITE, zorder=6)
+    axp.text(0.34, 0.146, "ENSEMBLE", color=WHITE, fontsize=8.0, fontweight="bold", va="center", ha="left", zorder=6)
+
+    # Middle strip: Clean 2-segment variance split bar (generous gap below x-tick labels!)
+    axv = fig.add_axes([0.04, 0.185, 0.92, 0.092])
+    axv.set_facecolor(WHITE)
+    axv.barh([0], [btw], height=0.66, color=SLATE, alpha=0.92)
+    axv.barh([0], [wth], left=[btw], height=0.66, color=TEAL, alpha=0.90)
+    axv.text(btw / 2, 0, f"Between people: {btw:.1f}% (SD {btw_sd:.1f})",
+             ha="center", va="center", fontsize=8.9, fontweight="bold", color=WHITE)
+    axv.text(btw + wth / 2, 0, f"Within person: {wth:.1f}% (SD {wth_sd:.1f})",
+             ha="center", va="center", fontsize=8.9, fontweight="bold", color=WHITE)
+    axv.set_xlim(0, 100)
+    axv.set_ylim(-0.52, 0.52)
+    axv.set_title("Why calibration helps: share of STAI-Y1 variance (n = 542)",
+                  fontsize=9.2, fontweight="bold", loc="left", color=MUTED, pad=4)
+    axv.axis("off")
+
+    # Bottom clean 2-line Physiology win-rate callout banner with honest Holm qualifier
+    axc = fig.add_axes([0.04, 0.024, 0.92, 0.128])
+    axc.set_xlim(0.0, 5.41)
+    axc.set_ylim(0.0, 0.60)
+    axc.set_aspect("equal")
+    axc.axis("off")
+    card = FancyBboxPatch((0.02, 0.03), 5.37, 0.54, boxstyle="round,pad=0.0,rounding_size=0.06",
+                          facecolor="#FBF4E6", edgecolor="#E6CEA0", linewidth=0.9, zorder=1)
+    axc.add_patch(card)
+    axc.scatter([0.22], [0.39], marker="^", s=38, color=OCHRE, zorder=3)
+    axc.text(
+        0.37, 0.39,
+        f"Physiology helps {n_cb_better} of {n_subj} unseen people ({cb_pct}%) on CatBoost (RMSE)",
+        fontsize=8.6, fontweight="bold", color=INK, va="center", ha="left", zorder=3
+    )
+    axc.text(
+        0.37, 0.17,
+        "Best of 29 multimodal models; not statistically significant after Holm correction",
+        fontsize=7.9, style="italic", color=MUTED, va="center", ha="left", zorder=3
+    )
+
+    out3 = os.path.join(CHARTS, "pub_slide7_opportunity.png")
+    fig.savefig(out3, dpi=300)
+    plt.close(fig)
+    print("Wrote", out3)
+
+
 if __name__ == "__main__":
     make_fusion_taxonomy()
     make_eda_distribution()
@@ -908,3 +1047,4 @@ if __name__ == "__main__":
     make_model_benchmark()
     make_ablation_forest()
     make_subject_waterfall_and_variance()
+    make_slide7_opportunity()
