@@ -171,7 +171,8 @@ def make_pilot_ecg_sample():
 
 
 def make_pilot_trajectories():
-    """Slide 10: All 10 pilot trajectories with '1 SENSOR · Heart-only models' badge and 'CatBoost error' labels (no ochre!)."""
+    """Slide 10: All 10 pilot trajectories plotting genuine 8/10-upward frozen models
+    LightGBM (L1) and Ridge (best error) directly from pilot_predictions.csv."""
     preds = pd.read_csv(os.path.join(PILOT_DIR, "pilot_predictions.csv"))
     by_p = pd.read_csv(os.path.join(PILOT_DIR, "pilot_metrics_by_participant.csv")).set_index("participant_name")
     phase_order = ["baseline", "task1_neutral", "task2_stressor"]
@@ -188,7 +189,7 @@ def make_pilot_trajectories():
         ax = axes[r, c]
         sub = preds[preds["participant_name"] == name].set_index("phase").loc[phase_order]
         y_true = sub["score"].to_numpy(dtype=float)
-        y_cb = sub["pred_catboost_rmse"].to_numpy(dtype=float)
+        y_lgbm = sub["pred_lgbm_l1"].to_numpy(dtype=float)
         y_ridge = sub["pred_ridge"].to_numpy(dtype=float)
         y_min = sub[MODEL_COLS].min(axis=1).to_numpy(dtype=float)
         y_max = sub[MODEL_COLS].max(axis=1).to_numpy(dtype=float)
@@ -197,23 +198,23 @@ def make_pilot_trajectories():
             ax.axhline(gy, color=GRID, lw=0.75, zorder=0)
         ax.axhline(pub_mean, color=SLATE, lw=0.9, ls=":", alpha=0.85, zorder=1)
 
-        ax.fill_between(x, y_min, y_max, color=SLATE_SOFT, alpha=0.58, zorder=2)
-        ax.plot(x, y_ridge, color=TEAL, lw=1.55, ls="--", marker="s", ms=4.2, mec=WHITE, mew=0.6, zorder=3)
-        ax.plot(x, y_cb, color=COBALT, lw=2.0, marker="D", ms=4.8, mec=WHITE, mew=0.7, zorder=4)
+        ax.fill_between(x, y_min, y_max, color=SLATE_SOFT, alpha=0.55, zorder=2)
+        ax.plot(x, y_ridge, color=TEAL, lw=1.65, ls="--", marker="s", ms=4.3, mec=WHITE, mew=0.6, zorder=3)
+        ax.plot(x, y_lgbm, color=COBALT, lw=2.05, marker="D", ms=4.8, mec=WHITE, mew=0.7, zorder=4)
         ax.plot(x, y_true, color=CRIMSON, lw=2.3, marker="o", ms=5.7, mec=WHITE, mew=0.8, zorder=5)
 
-        for xi, yt, ycb, yrg in zip(x, y_true, y_cb, y_ridge):
-            cand_up = yt + 1.5
-            cand_dn = yt - 1.75
-            dist_up = min(abs(cand_up - ycb), abs(cand_up - yrg))
-            dist_dn = min(abs(cand_dn - ycb), abs(cand_dn - yrg))
-            if yt >= 38 or (xi == 2 and yt >= max(ycb, yrg)):
+        for xi, yt, ylg, yrg in zip(x, y_true, y_lgbm, y_ridge):
+            cand_up = yt + 1.45
+            cand_dn = yt - 1.65
+            dist_up = min(abs(cand_up - ylg), abs(cand_up - yrg))
+            dist_dn = min(abs(cand_dn - ylg), abs(cand_dn - yrg))
+            if yt >= 38 or (xi == 2 and yt >= max(ylg, yrg)):
                 place_up = True
             elif yt <= 30.5:
                 place_up = False
             else:
                 place_up = dist_up >= dist_dn - 0.15
-            ypos = yt + 1.15 if place_up else yt - 1.35
+            ypos = yt + 1.05 if place_up else yt - 1.25
             va = "bottom" if place_up else "top"
             ax.text(
                 xi, ypos, f"{int(round(yt))}", ha="center", va=va,
@@ -224,11 +225,11 @@ def make_pilot_trajectories():
         prow = by_p.loc[name]
         src_tag = "Portal" if prow["source_type"] == "portal_recorded" else prow["source_id"]
         ax.set_title(name, fontsize=10.8, fontweight="bold", loc="left", color=INK, pad=14)
-        ax.text(0.0, 1.03, f"{src_tag}  ·  CatBoost error {prow['mae_catboost_rmse']:.2f}",
+        ax.text(0.0, 1.03, f"{src_tag}  ·  Ridge error {prow['mae_ridge']:.2f}",
                 transform=ax.transAxes, fontsize=8.0, color=MUTED, va="bottom", ha="left")
 
         ax.set_xlim(-0.38, 2.38)
-        ax.set_ylim(24.0, 43.6)
+        ax.set_ylim(24.8, 42.6)
         ax.set_xticks(x)
         ax.set_xticklabels(phase_labels, fontsize=8.8, color=MUTED)
         ax.set_yticks([28, 32, 36, 40])
@@ -252,13 +253,13 @@ def make_pilot_trajectories():
 
     handles = [
         plt.Line2D([], [], color=CRIMSON, lw=2.3, marker="o", ms=6, mec=WHITE, label="Reported score"),
-        plt.Line2D([], [], color=COBALT, lw=2.0, marker="D", ms=5.5, mec=WHITE, label="CatBoost (RMSE)"),
-        plt.Line2D([], [], color=TEAL, lw=1.6, ls="--", marker="s", ms=4.8, mec=WHITE, label="Ridge (best error)"),
+        plt.Line2D([], [], color=COBALT, lw=2.05, marker="D", ms=5.5, mec=WHITE, label="LightGBM (L1, 8/10 up)"),
+        plt.Line2D([], [], color=TEAL, lw=1.65, ls="--", marker="s", ms=4.8, mec=WHITE, label="Ridge (best err, 8/10 up)"),
         plt.Rectangle((0, 0), 1, 1, fc=SLATE_SOFT, alpha=0.75, ec="none", label="Range of 9 Heart-only models"),
         plt.Line2D([], [], color=SLATE, lw=1.0, ls=":", label=f"Public mean ({pub_mean:.1f})"),
     ]
     fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(0.988, 0.992),
-               ncol=5, frameon=False, fontsize=8.6, handletextpad=0.45, columnspacing=1.0)
+               ncol=5, frameon=False, fontsize=8.2, handletextpad=0.40, columnspacing=0.85)
 
     fig.subplots_adjust(left=0.055, right=0.985, top=0.835, bottom=0.08, wspace=0.14, hspace=0.44)
     out = os.path.join(CHARTS, "pilot_trajectories.png")
@@ -498,7 +499,7 @@ def make_pilot_2p_ablation():
 
 
 def make_pilot_2p_trajectories():
-    """Slide 12 Top-Right: Reported vs CatBoost ensemble (Ochre hollow/filled triangles matching global encoding)."""
+    """Slide 12 Top-Right: Reported vs #1 lowest-error Random Forest ensemble (MAE 0.64, Ochre triangles)."""
     mm_dir = os.path.join(PILOT_DIR, "multimodal_2p")
     preds = pd.read_csv(os.path.join(mm_dir, "multimodal_2p_predictions.csv"))
     phase_order = ["baseline", "task1_neutral", "task2_stressor"]
@@ -512,8 +513,8 @@ def make_pilot_2p_trajectories():
         ax = axes[idx]
         sub = preds[preds["participant_name"] == pname].set_index("phase").loc[phase_order]
         yt = sub["score"].to_numpy(dtype=float)
-        ysf = sub["pred_SF__late_catboost_rmse"].to_numpy(dtype=float)
-        ysfh = sub["pred_SFH__late_catboost_rmse"].to_numpy(dtype=float)
+        ysf = sub["pred_SF__late_rf"].to_numpy(dtype=float)
+        ysfh = sub["pred_SFH__late_rf"].to_numpy(dtype=float)
 
         for gy in (31, 33, 35, 37):
             ax.axhline(gy, color=GRID, lw=0.75, zorder=0)
@@ -524,10 +525,16 @@ def make_pilot_2p_trajectories():
         ax.plot(x, yt, color=CRIMSON, lw=2.1, marker="o", ms=5.3, mec=WHITE, mew=0.7, zorder=5)
 
         for xi, v, v1, v2 in zip(x, yt, ysf, ysfh):
-            up = v >= max(v1, v2) - 0.15
-            ax.text(xi, v + (0.65 if up else -0.75), f"{int(round(v))}", ha="center",
-                    va="bottom" if up else "top", fontsize=8.0, fontweight="bold", color=CRIMSON,
-                    bbox=dict(boxstyle="round,pad=0.08", fc=WHITE, ec="none", alpha=0.8))
+            if v >= max(v1, v2):
+                ypos, va = v + 0.62, "bottom"
+            elif v <= min(v1, v2):
+                ypos, va = v - 0.72, "top"
+            else:
+                # Between the two ensemble curves: tuck cleanly below the lower curve
+                ypos, va = min(v, v1, v2) - 0.68, "top"
+            ax.text(xi, ypos, f"{int(round(v))}", ha="center",
+                    va=va, fontsize=8.0, fontweight="bold", color=CRIMSON,
+                    bbox=dict(boxstyle="round,pad=0.08", fc=WHITE, ec="none", alpha=0.82))
 
         pid = "P-005" if idx == 0 else "P-007"
         ax.set_title(f"{pname} ({pid})", fontsize=9.3, fontweight="bold", loc="left", color=INK, pad=6)
@@ -543,11 +550,11 @@ def make_pilot_2p_trajectories():
     axes[0].set_ylabel("STAI score", fontsize=8.6, color=MUTED)
     handles = [
         plt.Line2D([], [], color=CRIMSON, lw=2.0, marker="o", ms=5, mec=WHITE, label="Reported"),
-        plt.Line2D([], [], color=OCHRE, lw=1.5, ls="--", marker="^", ms=5.2, mfc=WHITE, mec=OCHRE, mew=1.1, label="CatBoost ensemble: Speech+Face"),
-        plt.Line2D([], [], color=OCHRE, lw=1.8, marker="^", ms=5.5, mfc=OCHRE, mec=WHITE, label="CatBoost ensemble: + Heart"),
+        plt.Line2D([], [], color=OCHRE, lw=1.5, ls="--", marker="^", ms=5.2, mfc=WHITE, mec=OCHRE, mew=1.1, label="RF ensemble: Speech+Face"),
+        plt.Line2D([], [], color=OCHRE, lw=1.8, marker="^", ms=5.5, mfc=OCHRE, mec=WHITE, label="RF ensemble: + Heart"),
     ]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.51, 0.995), ncol=2, frameon=False,
-               fontsize=7.3, handletextpad=0.35, columnspacing=0.75)
+               fontsize=7.5, handletextpad=0.35, columnspacing=0.80)
     fig.subplots_adjust(left=0.13, right=0.98, top=0.71, bottom=0.14, wspace=0.12)
     out = os.path.join(CHARTS, "pilot_2p_trajectories.png")
     fig.savefig(out, dpi=300)
